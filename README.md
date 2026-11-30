@@ -13,7 +13,7 @@ gpg --verify channel-rust-1.85.1.toml.asc channel-rust-1.85.1.toml
 sha256sum rustc-1.85.1-x86_64-unknown-linux-gnu.tar.xz
 ```
 
-The Rust release key fingerprint is `108F 6620 5EAE B0AA A8DD 5E1C 85AB 96E6 FA1B E5FE`. Obtain the key from the [Rust installation guide](https://prev.rust-lang.org/en-US/other-installers.html).
+The Rust release key fingerprint is `108F 6620 5EAE B0AA A8DD 5E1C 85AB 96E6 FA1B E5FE`. Obtain the key from the [Rust installation guide](https://forge.rust-lang.org/infra/other-installation-methods.html).
 
 ## License
 

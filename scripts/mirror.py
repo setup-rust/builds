@@ -3,10 +3,10 @@ import argparse
 import concurrent.futures
 import hashlib
 import json
-import os
 from pathlib import Path
 import re
 import subprocess
+import shutil
 import tempfile
 import tomllib
 from urllib.parse import urlsplit
@@ -58,6 +58,8 @@ def publish(directory, tag, assets, latest):
     else:
         release = json.loads(view.stdout)
         if not release["isDraft"]:
+            if latest:
+                gh("release", "edit", tag, "--latest")
             print(tag, "already published", flush=True)
             return
         existing = {a["name"]: a.get("digest") for a in release["assets"]}
@@ -94,6 +96,10 @@ def rust(channel, directory):
     exact = manifest(version, directory) if channel == "stable" else doc
     if exact != doc:
         raise ValueError("Stable and pinned manifests describe different releases")
+    if channel != "stable":
+        for suffix in (".toml", ".toml.asc"):
+            shutil.copyfile(directory / f"channel-rust-{version}{suffix}",
+                            directory / f"channel-rust-stable{suffix}")
     assets = {p.name: (None, checksum(p)) for p in directory.iterdir()}
     for package in PACKAGES:
         for host in HOSTS:
