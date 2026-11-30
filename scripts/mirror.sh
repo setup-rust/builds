@@ -85,7 +85,12 @@ upload() {
   if grep -Fxq -- "$name"$'\t'"sha256:$expected" "$stage/existing"; then return; fi
   if [[ $url != - ]]; then download "$url" "$path"; fi
   [[ $(sha256 "$path") == "$expected" ]] || die "SHA-256 mismatch for $name"
-  if ! release upload "$path"; then
+  local upload_args=("$path")
+  if awk -F '\t' -v name="$name" '$1 == name { found = 1 } END { exit !found }' "$stage/existing"; then
+    jq -e '.isDraft' < <(release view --json isDraft) >/dev/null || die "Release $tag is already public"
+    upload_args+=(--clobber)
+  fi
+  if ! release upload "${upload_args[@]}"; then
     release view --json assets > "$stage/$name.remote"
     jq -e --arg name "$name" --arg digest "sha256:$expected" \
       'any(.assets[]; .name == $name and .digest == $digest)' "$stage/$name.remote" >/dev/null \
