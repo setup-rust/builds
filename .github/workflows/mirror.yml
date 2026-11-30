@@ -1,0 +1,28 @@
+name: Mirror Rust
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Stable, an exact Rust version, or rustup
+        default: stable
+        required: true
+permissions:
+  contents: write
+concurrency:
+  group: mirror-${{ inputs.release || 'stable' }}
+  cancel-in-progress: false
+jobs:
+  mirror:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Publish verified distribution files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHANNEL: ${{ inputs.release || 'stable' }}
+        run: python3 scripts/mirror.py "$CHANNEL"
