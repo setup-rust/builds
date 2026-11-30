@@ -105,8 +105,9 @@ def rust(channel, directory):
         for host in HOSTS:
             target = doc["pkg"].get(package, {}).get("target", {}).get(host, {})
             if target.get("available"):
-                url = target["xz_url"]
-                assets[Path(urlsplit(url).path).name] = (url, target["xz_hash"])
+                url, digest = ((target["xz_url"], target["xz_hash"]) if target.get("xz_url")
+                               else (target["url"], target["hash"]))
+                assets[Path(urlsplit(url).path).name] = (url, digest)
     publish(directory, "rust-" + version, assets, channel == "stable")
 
 
